@@ -54,17 +54,63 @@ proc getPrettyUsage { options } {
 	return $usage
 }
 
-proc safePackageRequire { plist args } {
-	foreach p $plist {
-		try {
-			package require $p
-		} on error { result options } {
-			sputs stderr "Error loading package $p: $result"
-			if { [llength $args] } {
-				sputs stderr [lindex $args 0]
+proc safePackageRequireSingle { package_require_data } {
+	set package_require_options [lassign $package_require_data package_name]
+	set package_optional 0
+	set package_version ""
+	set error_msg ""
+
+	foreach option $package_require_options {
+		switch -- [lindex $option 0] {
+			"optional" {
+				set package_optional 1
 			}
-			exit 1
+
+			"version" {
+				if { [llength $option] != 2 } {
+					error "Invalid version option for package $package_name"
+				}
+
+				set package_version [lindex $option 1]
+			}
+
+			"errorMessage" {
+				if { [llength $option] != 2 } {
+					error "Invalid errorMessage option for package $package_name"
+				}
+
+				set error_msg [lindex $option 1]
+			}
+
+			default {
+				error "Unknown option '[lindex $option 0]' for package $package_name"
+			}
 		}
+	}
+
+	try {
+		if { $package_version == "" } {
+			package require $package_name
+		} else {
+			package require $package_name $package_version
+		}
+	} on error { result options } {
+		sputs stderr "Error loading package $package_name: $result"
+		if { $error_msg != "" } {
+			sputs stderr "$error_msg"
+		}
+
+		if { $package_optional } {
+			return
+		}
+
+		exit 1
+	}
+}
+
+proc safePackageRequire { plist } {
+	foreach p $plist {
+		safePackageRequireSingle $p
 	}
 }
 
@@ -564,7 +610,7 @@ proc reloadSources {} {
 
 	if { $execMode == "interactive" } {
 		if { $gui } {
-			safePackageRequire Tk "To run the IMUNES GUI, Tk must be installed."
+			safePackageRequire { { Tk { errorMessage "To run the IMUNES GUI, Tk must be installed." } } }
 		}
 
 		catch { namespace delete ::genericL2::gui }
