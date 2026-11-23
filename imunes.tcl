@@ -672,6 +672,18 @@ if { $execMode == "interactive" } {
 		set remote_error ""
 	}
 
+	if { $debug } {
+		try {
+			# https://github.com/dautor/tcl-profiling
+			safePackageRequireSingle { profiling optional }
+		} on error {} {
+		} on ok {} {
+			if { $gui } {
+				bind . <Control-k> { ::profiling::ui }
+			}
+		}
+	}
+
 	newProject
 
 	if { $selected_experiment != "" } {

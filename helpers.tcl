@@ -101,7 +101,7 @@ proc safePackageRequireSingle { package_require_data } {
 		}
 
 		if { $package_optional } {
-			return
+			return -code error $error_msg
 		}
 
 		exit 1
