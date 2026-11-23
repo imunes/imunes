@@ -726,8 +726,10 @@ proc statline { line } {
 	} else {
 		dputs $line
 
-		statusLineGUI "$line"
-		animateCursor
+		if { $gui } {
+			statusLineGUI "$line"
+			animateCursor
+		}
 	}
 }
 
