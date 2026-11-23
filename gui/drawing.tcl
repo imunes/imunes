@@ -2181,6 +2181,8 @@ proc redrawGrid {} {
     set start_x [expr { floor($x1 / $minor_grid) * $minor_grid }]
     set start_y [expr { floor($y1 / $minor_grid) * $minor_grid }]
 
+	set show_grid [getActiveOption "show_grid"]
+
     # Vertical lines
     for {set x $start_x} {$x <= $x2} {set x [expr { $x + $minor_grid }]} {
         # Determine which minor division this is.
@@ -2188,7 +2190,7 @@ proc redrawGrid {} {
 
         # Every 2nd minor line is a major line.
         if { $minor_index % 2 == 0 } {
-			if { [getActiveOption "show_grid"] } {
+			if { $show_grid } {
 				$main_canvas_elem create line \
 					$x $y1 $x $y2 \
 					-fill gray \
@@ -2208,7 +2210,7 @@ proc redrawGrid {} {
 			}
         } else {
             # Minor line
-			if { [getActiveOption "show_grid"] } {
+			if { $show_grid } {
 				$main_canvas_elem create line \
 					$x $y1 $x $y2 \
 					-fill gray \
@@ -2224,7 +2226,7 @@ proc redrawGrid {} {
 
         # Every 2nd minor line is a major line.
         if { $minor_index % 2 == 0 } {
-			if { [getActiveOption "show_grid"] } {
+			if { $show_grid } {
 				$main_canvas_elem create line \
 					$x1 $y $x2 $y \
 					-fill gray \
@@ -2244,7 +2246,7 @@ proc redrawGrid {} {
 			}
         } else {
             # Minor line
-			if { [getActiveOption "show_grid"] } {
+			if { $show_grid } {
 				$main_canvas_elem create line \
 					$x1 $y $x2 $y \
 					-fill gray \
