@@ -390,6 +390,12 @@ proc popupAnnotationApply { target callback_elems } {
 	}
 
 	if { $target == "new" } {
+		if { [set new$annotation_type] == "" } {
+			destroy [dict get $callback_elems "parent_widget"]
+
+			return
+		}
+
 		# Create a new annotation object
 		set target [newObjectId [getFromRunning_gui "annotation_list"] "a"]
 		addAnnotation $target $annotation_type
